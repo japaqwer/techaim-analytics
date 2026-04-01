@@ -1,0 +1,714 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Technovation Girls 2026 — Анализатор проекта</title>
+<style>
+  :root {
+    --primary: #7C3AED;
+    --primary-light: #EDE9FE;
+    --secondary: #EC4899;
+    --accent: #06B6D4;
+    --success: #10B981;
+    --warning: #F59E0B;
+    --danger: #EF4444;
+    --bg: #FAFAFA;
+    --card: #FFFFFF;
+    --text: #1F2937;
+    --muted: #6B7280;
+    --border: #E5E7EB;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Segoe UI', system-ui, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+  }
+
+  .header {
+    background: linear-gradient(135deg, #7C3AED 0%, #EC4899 100%);
+    color: white;
+    padding: 28px 24px 24px;
+    text-align: center;
+  }
+  .header h1 { font-size: 1.7rem; font-weight: 800; letter-spacing: -0.5px; }
+  .header p { opacity: 0.9; margin-top: 6px; font-size: 0.95rem; }
+
+  .container { max-width: 820px; margin: 0 auto; padding: 24px 16px 60px; }
+
+  /* Division selector */
+  .division-bar {
+    display: flex; gap: 10px; margin-bottom: 24px; flex-wrap: wrap;
+  }
+  .div-btn {
+    flex: 1; min-width: 140px;
+    border: 2px solid var(--border);
+    background: white;
+    border-radius: 12px;
+    padding: 14px 12px;
+    cursor: pointer;
+    text-align: center;
+    transition: all 0.2s;
+  }
+  .div-btn.active {
+    border-color: var(--primary);
+    background: var(--primary-light);
+  }
+  .div-btn .emoji { font-size: 1.6rem; display: block; }
+  .div-btn .label { font-weight: 700; font-size: 0.95rem; color: var(--primary); }
+  .div-btn .ages { font-size: 0.78rem; color: var(--muted); margin-top: 2px; }
+
+  /* Form */
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 24px;
+    margin-bottom: 16px;
+  }
+  .card-title {
+    font-size: 1rem; font-weight: 700;
+    display: flex; align-items: center; gap: 8px;
+    margin-bottom: 16px; color: var(--primary);
+  }
+  .card-title .badge {
+    background: var(--primary-light);
+    color: var(--primary);
+    border-radius: 8px;
+    padding: 2px 8px;
+    font-size: 0.72rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+
+  label { display: block; font-size: 0.85rem; font-weight: 600; color: var(--text); margin-bottom: 5px; }
+  .hint { font-size: 0.78rem; color: var(--muted); margin-bottom: 8px; margin-top: -3px; }
+
+  textarea, input[type=text], select {
+    width: 100%;
+    border: 1.5px solid var(--border);
+    border-radius: 10px;
+    padding: 10px 13px;
+    font-size: 0.9rem;
+    font-family: inherit;
+    color: var(--text);
+    background: #FAFAFA;
+    transition: border 0.2s;
+    resize: vertical;
+  }
+  textarea:focus, input:focus, select:focus {
+    outline: none;
+    border-color: var(--primary);
+    background: white;
+  }
+  textarea { min-height: 90px; }
+
+  .field { margin-bottom: 16px; }
+  .field:last-child { margin-bottom: 0; }
+
+  .row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  @media(max-width:540px){ .row { grid-template-columns: 1fr; } }
+
+  /* Conditional fields */
+  .conditional { display: none; }
+  .conditional.visible { display: block; }
+
+  /* Submit */
+  .btn-analyze {
+    width: 100%;
+    background: linear-gradient(135deg, #7C3AED, #EC4899);
+    color: white;
+    border: none;
+    border-radius: 14px;
+    padding: 16px;
+    font-size: 1.05rem;
+    font-weight: 700;
+    cursor: pointer;
+    margin-top: 8px;
+    transition: opacity 0.2s, transform 0.1s;
+    letter-spacing: 0.3px;
+  }
+  .btn-analyze:hover { opacity: 0.92; transform: translateY(-1px); }
+  .btn-analyze:active { transform: translateY(0); }
+  .btn-analyze:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+
+  /* Loading */
+  .loading {
+    display: none;
+    text-align: center;
+    padding: 40px 20px;
+  }
+  .loading.visible { display: block; }
+  .spinner {
+    width: 48px; height: 48px;
+    border: 4px solid var(--primary-light);
+    border-top-color: var(--primary);
+    border-radius: 50%;
+    animation: spin 0.9s linear infinite;
+    margin: 0 auto 16px;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* Results */
+  .results { display: none; }
+  .results.visible { display: block; }
+
+  .score-overview {
+    background: linear-gradient(135deg, #7C3AED 0%, #EC4899 100%);
+    border-radius: 16px;
+    padding: 24px;
+    color: white;
+    text-align: center;
+    margin-bottom: 20px;
+  }
+  .score-num { font-size: 3.5rem; font-weight: 900; line-height: 1; }
+  .score-label { opacity: 0.85; font-size: 0.9rem; margin-top: 4px; }
+  .score-verdict { font-size: 1.15rem; font-weight: 700; margin-top: 10px; }
+
+  .criteria-list { display: flex; flex-direction: column; gap: 14px; margin-bottom: 20px; }
+
+  .criterion {
+    background: white;
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    overflow: hidden;
+  }
+  .crit-header {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 14px 18px;
+    cursor: pointer;
+    gap: 12px;
+  }
+  .crit-title { font-weight: 700; font-size: 0.95rem; display: flex; align-items: center; gap: 8px; }
+  .crit-score {
+    display: flex; align-items: center; gap: 6px;
+    font-weight: 800; font-size: 1rem; white-space: nowrap;
+  }
+  .star-bar { display: flex; gap: 2px; }
+  .star { font-size: 0.75rem; }
+
+  .crit-body {
+    padding: 0 18px 16px;
+    border-top: 1px solid var(--border);
+    display: none;
+  }
+  .criterion.open .crit-body { display: block; }
+  .crit-body p { font-size: 0.88rem; line-height: 1.65; color: var(--text); margin-top: 12px; }
+  .crit-body ul { padding-left: 18px; margin-top: 8px; }
+  .crit-body ul li { font-size: 0.87rem; line-height: 1.7; color: var(--text); margin-bottom: 2px; }
+
+  .tag {
+    display: inline-block; border-radius: 6px;
+    padding: 2px 8px; font-size: 0.72rem; font-weight: 700;
+    text-transform: uppercase; letter-spacing: 0.5px;
+  }
+  .tag-strong { background: #D1FAE5; color: #065F46; }
+  .tag-ok { background: #FEF3C7; color: #92400E; }
+  .tag-weak { background: #FEE2E2; color: #991B1B; }
+
+  .next-steps {
+    background: #F0FDF4;
+    border: 1.5px solid #BBF7D0;
+    border-radius: 14px;
+    padding: 20px;
+    margin-bottom: 16px;
+  }
+  .next-steps h3 { color: #065F46; font-size: 0.95rem; margin-bottom: 10px; }
+  .next-steps ol { padding-left: 18px; }
+  .next-steps ol li { font-size: 0.88rem; line-height: 1.7; color: #1F2937; margin-bottom: 4px; }
+
+  .reset-btn {
+    display: block; width: 100%;
+    background: white; border: 2px solid var(--primary);
+    color: var(--primary); border-radius: 12px;
+    padding: 12px; font-size: 0.95rem; font-weight: 700;
+    cursor: pointer; margin-top: 8px;
+    transition: background 0.15s;
+  }
+  .reset-btn:hover { background: var(--primary-light); }
+
+  .chevron { transition: transform 0.2s; font-size: 0.8rem; color: var(--muted); }
+  .criterion.open .chevron { transform: rotate(180deg); }
+
+  .score-color-5 { color: #10B981; }
+  .score-color-4 { color: #3B82F6; }
+  .score-color-3 { color: #F59E0B; }
+  .score-color-2 { color: #EF4444; }
+  .score-color-1 { color: #EF4444; }
+
+  .error-box {
+    background: #FEF2F2; border: 1.5px solid #FECACA;
+    border-radius: 12px; padding: 16px; display: none;
+    margin-top: 12px; font-size: 0.88rem; color: #991B1B;
+  }
+  .error-box.visible { display: block; }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <h1>🚀 Technovation Girls 2026</h1>
+  <p>Анализатор проекта — мгновенный фидбек по критериям жюри</p>
+</div>
+
+<div class="container">
+
+  <!-- Division selector -->
+  <div id="formSection">
+    <p style="font-weight:700; margin-bottom:12px; font-size:0.9rem; color:#6B7280; text-transform:uppercase; letter-spacing:0.5px;">Выбери дивизион команды</p>
+    <div class="division-bar">
+      <button class="div-btn" onclick="setDiv('beginner')">
+        <span class="emoji">🌱</span>
+        <span class="label">Beginner</span>
+        <span class="ages">8–12 лет</span>
+      </button>
+      <button class="div-btn" onclick="setDiv('junior')">
+        <span class="emoji">⚡</span>
+        <span class="label">Junior</span>
+        <span class="ages">13–15 лет</span>
+      </button>
+      <button class="div-btn" onclick="setDiv('senior')">
+        <span class="emoji">🔥</span>
+        <span class="label">Senior</span>
+        <span class="ages">16–18 лет</span>
+      </button>
+    </div>
+
+    <!-- PROBLEM -->
+    <div class="card">
+      <div class="card-title">🔍 Проблема <span class="badge">Problem</span></div>
+      <div class="field">
+        <label>Какую проблему решает ваш проект?</label>
+        <div class="hint">Опишите проблему: кто от неё страдает, насколько она серьёзна и распространена</div>
+        <textarea id="f_problem" placeholder="Например: в нашем районе пожилые люди часто принимают неправильные лекарства, потому что плохо видят мелкий шрифт на упаковках..."></textarea>
+      </div>
+      <div class="field">
+        <label>Как вы исследовали эту проблему?</label>
+        <div class="hint">Опросы, интервью, данные, личный опыт — что вы сделали, чтобы убедиться, что проблема реальная?</div>
+        <textarea id="f_research" placeholder="Мы опросили 20 пожилых соседей, нашли статистику ВОЗ..."></textarea>
+      </div>
+      <div class="field">
+        <label>Кого именно затрагивает эта проблема (целевая аудитория)?</label>
+        <textarea id="f_audience" placeholder="Пожилые люди 65+, живущие без постоянной помощи..."></textarea>
+      </div>
+    </div>
+
+    <!-- SOLUTION -->
+    <div class="card">
+      <div class="card-title">💡 Решение <span class="badge">Solution</span></div>
+      <div class="field">
+        <label>Что делает ваше приложение / AI-проект?</label>
+        <div class="hint">Объясните основные функции и как они решают проблему</div>
+        <textarea id="f_solution" placeholder="Наше приложение сканирует упаковку и зачитывает вслух инструкцию, выделяет опасные взаимодействия..."></textarea>
+      </div>
+      <div class="field">
+        <label>Чем ваше решение лучше существующих аналогов?</label>
+        <textarea id="f_unique" placeholder="Существующие приложения не работают с кириллицей, не учитывают местные лекарства..."></textarea>
+      </div>
+      <div class="field">
+        <label>Этические соображения (новое в 2026!)</label>
+        <div class="hint">Как вы учли возможные риски, предвзятость, конфиденциальность данных, доступность?</div>
+        <textarea id="f_ethics" placeholder="Мы не храним личные данные пользователей, добавили возможность работы офлайн для людей без интернета..."></textarea>
+      </div>
+    </div>
+
+    <!-- TECHNOLOGY -->
+    <div class="card">
+      <div class="card-title">💻 Технология <span class="badge">App / Tech</span></div>
+      <div class="field">
+        <label>На какой платформе создан проект?</label>
+        <select id="f_platform">
+          <option value="">— выбери —</option>
+          <option>App Inventor</option>
+          <option>Thunkable</option>
+          <option>Scratch (Beginner)</option>
+          <option>Swift / Java (нативное приложение)</option>
+          <option>Другое</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Использует ли проект AI / машинное обучение?</label>
+        <select id="f_ai_type" onchange="toggleAI()">
+          <option value="no">Нет, только приложение</option>
+          <option value="ml">Да — обученная ML-модель</option>
+          <option value="genai">Да — GenAI помогал в разработке</option>
+          <option value="both">Оба варианта</option>
+        </select>
+      </div>
+      <div class="conditional" id="ai_detail_block">
+        <div class="field">
+          <label>Опишите, как используется AI</label>
+          <div class="hint">Какие данные обучали? Какие инструменты? Как AI помог в создании — какие промпты, итерации?</div>
+          <textarea id="f_ai_detail" placeholder="Обучили модель на 500 фото упаковок лекарств с помощью ML for Kids. Использовали ChatGPT для генерации кода, указывая конкретные промпты..."></textarea>
+        </div>
+      </div>
+      <div class="field">
+        <label>Опишите основные экраны / функции приложения</label>
+        <textarea id="f_app_features" placeholder="Главный экран — сканирование камерой, список лекарств, напоминания, голосовой режим..."></textarea>
+      </div>
+    </div>
+
+    <!-- USER FEEDBACK -->
+    <div class="card">
+      <div class="card-title">👥 Обратная связь от пользователей <span class="badge">User Feedback</span></div>
+      <div class="field">
+        <label>Тестировали ли вы приложение с реальными пользователями?</label>
+        <select id="f_tested">
+          <option value="yes_video">Да, есть видеодоказательства</option>
+          <option value="yes_no_video">Да, без видео</option>
+          <option value="limited">Минимально (семья/друзья)</option>
+          <option value="no">Нет пока</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Что конкретно сказали пользователи? Что изменили после фидбека?</label>
+        <textarea id="f_feedback" placeholder="Пользователи сказали, что кнопки слишком маленькие — увеличили шрифт до 24px. Мария (68 лет) не смогла найти функцию поиска — переместили её на главный экран..."></textarea>
+      </div>
+    </div>
+
+    <!-- BUSINESS / USER ADOPTION -->
+    <div class="card">
+      <div class="card-title" id="business_title">📈 Бизнес-план / User Adoption <span class="badge">Business</span></div>
+      <div id="business_beginner" class="conditional">
+        <div class="field">
+          <label>Кто будет использовать ваше приложение и как они о нём узнают?</label>
+          <textarea id="f_adoption" placeholder="Расскажем в школах, опубликуем в социальных сетях, попросим местные аптеки рекомендовать..."></textarea>
+        </div>
+      </div>
+      <div id="business_junior" class="conditional">
+        <div class="field">
+          <label>User Adoption Plan: как вы привлечёте и удержите пользователей?</label>
+          <textarea id="f_uap" placeholder="Партнёрство с поликлиниками, таргетированная реклама в ВК, бесплатная версия + Premium..."></textarea>
+        </div>
+        <div class="field">
+          <label>Как вы использовали фидбек реальных пользователей в плане?</label>
+          <textarea id="f_user_in_plan" placeholder="После опроса 10 потенциальных пользователей добавили оффлайн-режим как ключевую функцию..."></textarea>
+        </div>
+      </div>
+      <div id="business_senior" class="conditional">
+        <div class="field">
+          <label>Business Canvas: ценностное предложение и целевой рынок</label>
+          <textarea id="f_value_prop" placeholder="Мы помогаем пожилым людям безопасно принимать лекарства. Рынок — 3 млн пожилых в Казахстане без постоянных опекунов..."></textarea>
+        </div>
+        <div class="field">
+          <label>Финансовая модель: как проект будет зарабатывать?</label>
+          <textarea id="f_financial" placeholder="Freemium: базовые функции бесплатно, подписка 500 сом/месяц за расширенные напоминания. Потенциальные партнёры — аптечные сети..."></textarea>
+        </div>
+        <div class="field">
+          <label>Фидбек от бизнес-специалиста (новое в 2026!)</label>
+          <textarea id="f_biz_feedback" placeholder="Предприниматель Асель Нурова (CEO MedTech.kz) посоветовала сузить аудиторию на первом этапе и сфокусироваться на В2В модели через аптеки..."></textarea>
+        </div>
+      </div>
+    </div>
+
+    <!-- PITCH VIDEO -->
+    <div class="card">
+      <div class="card-title">🎬 Питч-видео <span class="badge">Pitch Video</span></div>
+      <div class="field">
+        <label>Кратко опишите, что вы планируете показать в питч-видео</label>
+        <div class="hint">Какую проблему представите, как покажете решение, что докажет что ваш продукт лучший?</div>
+        <textarea id="f_pitch" placeholder="Начнём с истории бабушки участницы, покажем демо приложения, расскажем об отзывах пользователей..."></textarea>
+      </div>
+    </div>
+
+    <!-- RESOURCES & CRITICAL THINKING -->
+    <div class="card">
+      <div class="card-title">📚 Источники и критическое мышление <span class="badge">Новое 2026</span></div>
+      <div class="field">
+        <label>Какие источники использовала команда?</label>
+        <div class="hint">Статьи, сайты, датасеты, код из открытых библиотек — всё нужно перечислить</div>
+        <textarea id="f_sources" placeholder="Статистика ВОЗ по ошибкам приёма лекарств, датасет фото упаковок с Kaggle, библиотека OpenCV..."></textarea>
+      </div>
+      <div class="conditional" id="sources_verify_block">
+        <div class="field">
+          <label>Как вы проверяли надёжность источников? (Junior/Senior)</label>
+          <textarea id="f_sources_verify" placeholder="Проверяли дату публикации, смотрели на репутацию журнала, сравнивали данные из нескольких источников..."></textarea>
+        </div>
+      </div>
+    </div>
+
+    <!-- LEARNING JOURNEY -->
+    <div class="card">
+      <div class="card-title">🌟 Путь команды <span class="badge">Learning Journey</span></div>
+      <div class="field">
+        <label>Что команда узнала и чему научилась в процессе?</label>
+        <textarea id="f_learning" placeholder="Впервые обучили AI-модель, научились проводить интервью, преодолели разногласия в команде..."></textarea>
+      </div>
+      <div class="field">
+        <label>Какие трудности встретили и как справились?</label>
+        <textarea id="f_challenges" placeholder="Первая ML-модель давала 60% точности — переобучили на большем датасете. Одна участница заболела — перераспределили задачи..."></textarea>
+      </div>
+    </div>
+
+    <button class="btn-analyze" id="analyzeBtn" onclick="analyze()">
+      ✨ Получить фидбек по критериям Technovation 2026
+    </button>
+    <div class="error-box" id="errorBox"></div>
+  </div>
+
+  <!-- Loading -->
+  <div class="loading" id="loadingSection">
+    <div class="spinner"></div>
+    <p style="color:#7C3AED; font-weight:700; font-size:1rem;">Анализируем по критериям жюри...</p>
+    <p style="color:#6B7280; font-size:0.85rem; margin-top:6px;">AI изучает ваш проект как настоящий судья Technovation</p>
+  </div>
+
+  <!-- Results -->
+  <div class="results" id="resultsSection">
+    <div class="score-overview" id="scoreOverview"></div>
+    <div class="criteria-list" id="criteriaList"></div>
+    <div class="next-steps" id="nextSteps"></div>
+    <button class="reset-btn" onclick="reset()">← Улучшить проект и проверить снова</button>
+  </div>
+
+</div>
+
+<script>
+let currentDiv = 'junior';
+
+function setDiv(div) {
+  currentDiv = div;
+  document.querySelectorAll('.div-btn').forEach(b => b.classList.remove('active'));
+  event.currentTarget.classList.add('active');
+
+  // show/hide conditional business fields
+  ['beginner','junior','senior'].forEach(d => {
+    document.getElementById('business_' + d).classList.remove('visible');
+  });
+  document.getElementById('business_' + div).classList.add('visible');
+
+  // sources verify for junior/senior
+  const sv = document.getElementById('sources_verify_block');
+  if (div === 'junior' || div === 'senior') sv.classList.add('visible');
+  else sv.classList.remove('visible');
+}
+
+function toggleAI() {
+  const val = document.getElementById('f_ai_type').value;
+  const block = document.getElementById('ai_detail_block');
+  if (val !== 'no') block.classList.add('visible');
+  else block.classList.remove('visible');
+}
+
+// init
+setDiv('junior');
+document.querySelectorAll('.div-btn')[1].classList.add('active');
+
+document.querySelectorAll('.crit-header').forEach(h => {
+  h.addEventListener('click', () => {
+    h.parentElement.classList.toggle('open');
+  });
+});
+
+function getVal(id) { return (document.getElementById(id)||{value:''}).value.trim(); }
+
+function buildPrompt() {
+  const divNames = { beginner: 'Beginner (8-12 лет)', junior: 'Junior (13-15 лет)', senior: 'Senior (16-18 лет)' };
+  const divName = divNames[currentDiv];
+
+  let biz = '';
+  if (currentDiv === 'beginner') biz = `User Adoption (как узнают): ${getVal('f_adoption')}`;
+  else if (currentDiv === 'junior') biz = `User Adoption Plan: ${getVal('f_uap')}\nИспользование фидбека пользователей в плане: ${getVal('f_user_in_plan')}`;
+  else biz = `Business Canvas (ценность/рынок): ${getVal('f_value_prop')}\nФинансовая модель: ${getVal('f_financial')}\nФидбек от бизнес-специалиста: ${getVal('f_biz_feedback')}`;
+
+  return `Ты — эксперт-судья международного конкурса Technovation Girls 2026. Оцени проект команды дивизиона ${divName} по официальным критериям рубрики Technovation Girls 2026 и дай детальный, конструктивный фидбек на РУССКОМ языке.
+
+ДАННЫЕ О ПРОЕКТЕ:
+
+=== ПРОБЛЕМА ===
+Описание проблемы: ${getVal('f_problem')}
+Исследование проблемы: ${getVal('f_research')}
+Целевая аудитория: ${getVal('f_audience')}
+
+=== РЕШЕНИЕ ===
+Описание решения: ${getVal('f_solution')}
+Уникальность / преимущество: ${getVal('f_unique')}
+Этические соображения: ${getVal('f_ethics')}
+
+=== ТЕХНОЛОГИЯ ===
+Платформа: ${getVal('f_platform')}
+Использование AI: ${getVal('f_ai_type')}
+Детали AI: ${getVal('f_ai_detail')}
+Функции приложения: ${getVal('f_app_features')}
+
+=== ОБРАТНАЯ СВЯЗЬ ПОЛЬЗОВАТЕЛЕЙ ===
+Тестирование: ${getVal('f_tested')}
+Конкретный фидбек и изменения: ${getVal('f_feedback')}
+
+=== БИЗНЕС ===
+${biz}
+
+=== ПИТЧ-ВИДЕО ===
+Содержание: ${getVal('f_pitch')}
+
+=== ИСТОЧНИКИ И КРИТИЧЕСКОЕ МЫШЛЕНИЕ ===
+Использованные источники: ${getVal('f_sources')}
+Проверка источников: ${getVal('f_sources_verify')}
+
+=== ПУТЬ КОМАНДЫ ===
+Чему научились: ${getVal('f_learning')}
+Трудности и решения: ${getVal('f_challenges')}
+
+ВАЖНЫЕ ИЗМЕНЕНИЯ В РУБРИКЕ 2026:
+- Все команды должны объяснить этические соображения в разработке приложения
+- Все команды должны показать конкретный фидбек от пользователей (Junior/Senior — желательно видео)
+- Если использовался GenAI для создания приложения — обязательно объяснить как (инструменты, промпты, итерации)
+- Все команды должны предоставить список источников; Junior/Senior — также объяснить как проверяли их надёжность
+- Senior дивизион: Business Canvas вместо полного бизнес-плана; нужен фидбек от бизнес-специалиста
+
+Дай ответ СТРОГО в следующем JSON формате (без markdown, без объяснений вне JSON):
+{
+  "total_score": число от 1 до 100,
+  "verdict": "краткое резюме 1-2 предложения",
+  "criteria": [
+    {
+      "name": "название критерия на русском",
+      "emoji": "один эмодзи",
+      "score": число от 1 до 5,
+      "tag": "сильно|хорошо|нужно улучшить",
+      "summary": "2-3 предложения — что хорошо",
+      "improvements": ["конкретное улучшение 1", "конкретное улучшение 2", "конкретное улучшение 3"]
+    }
+  ],
+  "top_priorities": ["первоочередное действие 1", "первоочередное действие 2", "первоочередное действие 3", "первоочередное действие 4", "первоочередное действие 5"]
+}
+
+Критерии для оценки (оцени ВСЕ 7):
+1. Проблема (Problem)
+2. Решение и приложение (Solution & App)  
+3. Технология и код (Technology)
+4. Обратная связь пользователей (User Feedback)
+5. Бизнес / User Adoption (${currentDiv === 'senior' ? 'Business Canvas' : currentDiv === 'junior' ? 'User Adoption Plan' : 'User Adoption'})
+6. Питч-видео (Pitch Video)
+7. Путь обучения и рефлексия (Learning Journey)
+
+Будь честным, конкретным и конструктивным. Оценивай с учётом возраста дивизиона ${divName}. Пиши improvements как конкретные действия которые команда может сделать прямо сейчас.`;
+}
+
+async function analyze() {
+  const btn = document.getElementById('analyzeBtn');
+  const errBox = document.getElementById('errorBox');
+  errBox.classList.remove('visible');
+
+  // basic validation
+  if (!getVal('f_problem') || !getVal('f_solution')) {
+    errBox.textContent = '⚠️ Пожалуйста, заполните хотя бы поля "Проблема" и "Решение", чтобы получить полезный фидбек.';
+    errBox.classList.add('visible');
+    return;
+  }
+
+  btn.disabled = true;
+  document.getElementById('formSection').style.display = 'none';
+  document.getElementById('loadingSection').classList.add('visible');
+
+  // 👇 ЗАМЕНИ на свой URL из AWS API Gateway
+  const PROXY_URL = 'https://ВАШ-ID.execute-api.РЕГИОН.amazonaws.com/prod';
+
+  try {
+    const response = await fetch(PROXY_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-20250514',
+        max_tokens: 1000,
+        messages: [{ role: 'user', content: buildPrompt() }]
+      })
+    });
+
+    const data = await response.json();
+    const rawText = data.content.map(b => b.text || '').join('');
+    
+    let result;
+    try {
+      const cleaned = rawText.replace(/```json|```/g, '').trim();
+      result = JSON.parse(cleaned);
+    } catch(e) {
+      // try to extract JSON
+      const match = rawText.match(/\{[\s\S]+\}/);
+      if (match) result = JSON.parse(match[0]);
+      else throw new Error('Не удалось разобрать ответ AI');
+    }
+
+    renderResults(result);
+  } catch(err) {
+    document.getElementById('loadingSection').classList.remove('visible');
+    document.getElementById('formSection').style.display = 'block';
+    errBox.textContent = '❌ Ошибка при анализе: ' + err.message + '. Попробуйте ещё раз.';
+    errBox.classList.add('visible');
+    btn.disabled = false;
+  }
+}
+
+function renderResults(r) {
+  document.getElementById('loadingSection').classList.remove('visible');
+
+  const total = r.total_score || 0;
+  let emoji = total >= 80 ? '🏆' : total >= 60 ? '⭐' : total >= 40 ? '💪' : '🌱';
+  let level = total >= 80 ? 'Отличная работа!' : total >= 60 ? 'Хороший старт!' : total >= 40 ? 'Есть потенциал!' : 'Продолжайте работу!';
+
+  document.getElementById('scoreOverview').innerHTML = `
+    <div class="score-num">${emoji} ${total}<span style="font-size:1.5rem">/100</span></div>
+    <div class="score-label">Общая оценка по критериям Technovation 2026</div>
+    <div class="score-verdict">${level} — ${r.verdict || ''}</div>
+  `;
+
+  const tagMap = { 'сильно': 'tag-strong', 'хорошо': 'tag-ok', 'нужно улучшить': 'tag-weak' };
+  const tagLabel = { 'сильно': '💪 Сильно', 'хорошо': '✅ Хорошо', 'нужно улучшить': '⚠️ Улучшить' };
+
+  const cl = document.getElementById('criteriaList');
+  cl.innerHTML = '';
+
+  (r.criteria || []).forEach((c, i) => {
+    const score = c.score || 1;
+    const stars = Array.from({length:5}, (_,j) => `<span class="star">${j < score ? '★' : '☆'}</span>`).join('');
+    const tagClass = tagMap[c.tag] || 'tag-ok';
+    const tagText = tagLabel[c.tag] || c.tag;
+
+    const improvements = (c.improvements || []).map(imp => `<li>${imp}</li>`).join('');
+
+    const div = document.createElement('div');
+    div.className = 'criterion' + (i === 0 ? ' open' : '');
+    div.innerHTML = `
+      <div class="crit-header" onclick="this.parentElement.classList.toggle('open')">
+        <div class="crit-title">${c.emoji || '📌'} ${c.name}</div>
+        <div style="display:flex;align-items:center;gap:10px">
+          <span class="tag ${tagClass}">${tagText}</span>
+          <div class="crit-score score-color-${score}">
+            <div class="star-bar">${stars}</div>
+            ${score}/5
+          </div>
+          <span class="chevron">▼</span>
+        </div>
+      </div>
+      <div class="crit-body">
+        <p>${c.summary || ''}</p>
+        ${improvements ? `<p style="font-weight:700; margin-top:14px; margin-bottom:4px; font-size:0.85rem; color:#7C3AED;">🎯 Что улучшить:</p><ul>${improvements}</ul>` : ''}
+      </div>
+    `;
+    cl.appendChild(div);
+  });
+
+  const priorities = (r.top_priorities || []).map((p,i) => `<li><strong>${i+1}.</strong> ${p}</li>`).join('');
+  document.getElementById('nextSteps').innerHTML = `
+    <h3>🚀 Первоочередные шаги для улучшения проекта</h3>
+    <ol>${priorities}</ol>
+  `;
+
+  document.getElementById('resultsSection').classList.add('visible');
+  window.scrollTo({top:0, behavior:'smooth'});
+}
+
+function reset() {
+  document.getElementById('resultsSection').classList.remove('visible');
+  document.getElementById('formSection').style.display = 'block';
+  document.getElementById('analyzeBtn').disabled = false;
+  window.scrollTo({top:0, behavior:'smooth'});
+}
+</script>
+</body>
+</html>
